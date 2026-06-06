@@ -3,6 +3,9 @@ from tkinter import ttk
 from PIL import Image,ImageTk
 import tkinter as tk
 from tkinter import messagebox
+import mysql.connector
+
+from register import Register
 
 
 class login:
@@ -72,7 +75,7 @@ class login:
 
 
 
-        registerbtn = tk.Button(frame, text="New User Register", cursor="hand2",font=("times new roman", 14, "bold"),borderwidth=1,fg="black",bg="white",activebackground="white",activeforeground="black")
+        registerbtn = tk.Button(frame, text="New User Register", cursor="hand2",command=self.register_window,font=("times new roman", 14, "bold"),borderwidth=1,fg="black",bg="white",activebackground="white",activeforeground="black")
 
         registerbtn.place(x=10, y=350, width=160)
 
@@ -82,13 +85,64 @@ class login:
         Forgetpasswordbtn.place(x=10, y=380, width=160, )
 
 
+     
+
+    # ================= Open Register Window =================
+     def register_window(self):
+        self.new_window = Toplevel(self.root)
+        self.app = Register(self.new_window)
+
+    # ================= Login Function =================
      def login(self):
-         if self.txtuser.get()=="" or self.txtpass.get()=="":
-             messagebox.showerror("Error","all field required")
-         elif self.txtuser.get()=="kapu" and self.txtpass.get()=="ashu":
-             messagebox.showinfo("success","welcome to my project")
-         else:
-             messagebox.showerror("invalid","invalid username&password")   
+
+        if self.txtuser.get() == "" or self.txtpass.get() == "":
+            messagebox.showerror(
+                "Error",
+                "All Fields Are Required"
+            )
+
+        else:
+            try:
+                conn = mysql.connector.connect(
+    host="localhost",
+    user="root",
+    password="Sonu@123",
+    database="student"
+
+                )
+
+                my_cursor = conn.cursor()
+
+                my_cursor.execute(
+                    "select * from register where email=%s and password=%s",
+                    (
+                        self.txtuser.get(),
+                        self.txtpass.get()
+                    )
+                )
+
+                row = my_cursor.fetchone()
+
+                if row is None:
+                    messagebox.showerror(
+                        "Error",
+                        "Invalid Email or Password"
+                    )
+
+                else:
+                    messagebox.showinfo(
+                        "Success",
+                        "Welcome To Face Recognition System"
+                    )
+
+                conn.close()
+
+            except Exception as es:
+                messagebox.showerror(
+                    "Error",
+                    f"Error Due To : {str(es)}"
+                )
+
 
         
 
